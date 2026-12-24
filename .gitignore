@@ -1,0 +1,97 @@
+
+# ==============================
+# Dependencies
+# ==============================
+node_modules/
+**/node_modules/
+
+# ==============================
+# Environment Variables & Secrets
+# ==============================
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# ==============================
+# Build Files
+# ==============================
+dist/
+build/
+.next/
+out/
+coverage/
+
+# ==============================
+# Logs
+# ==============================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# ==============================
+# Cache
+# ==============================
+.cache/
+.parcel-cache/
+.eslintcache
+.npm/
+.yarn/cache/
+.vite/
+
+# ==============================
+# Operating System Files
+# ==============================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ==============================
+# IDE & Editors
+# ==============================
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*.swn
+
+# ==============================
+# Testing
+# ==============================
+coverage/
+.nyc_output/
+
+# ==============================
+# Temporary Files
+# ==============================
+tmp/
+temp/
+*.tmp
+*.bak
+
+# ==============================
+# React / Frontend
+# ==============================
+frontend/dist/
+frontend/build/
+
+# ==============================
+# Node / Express Backend
+# ==============================
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# ==============================
+# TypeScript
+# ==============================
+*.tsbuildinfo
+
+# ==============================
+# Miscellaneous
+# ==============================
+*.pid
+*.seed
+*.tgz
