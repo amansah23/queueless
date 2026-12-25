@@ -1,7 +1,9 @@
+
 const Counter = require('../models/Counter');
 const Queue = require('../models/Queue');
+const Shop = require('../models/Shop');
 
-// Add customer
+// Add customer from shopkeeper dashboard
 exports.addCustomer = async (req, res) => {
   try {
     const { name, phone, service } = req.body;
@@ -13,15 +15,23 @@ exports.addCustomer = async (req, res) => {
       });
     }
 
+    if (!/^[0-9]{10}$/.test(phone)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Enter a valid 10-digit phone number'
+      });
+    }
+
     const counter = await Counter.findOneAndUpdate(
-      { _id: 'queueToken' },
+      { _id: `queue_${req.shop._id}` },
       { $inc: { seq: 1 } },
       { new: true, upsert: true }
     );
 
-    const token = `Q-${String(counter.seq).padStart(3, '0')}`;
+    const token = `Q-${req.shop.slug.toUpperCase()}-${String(counter.seq).padStart(3, '0')}`;
 
     const customer = await Queue.create({
+      shopId: req.shop._id,
       name,
       phone,
       service,
@@ -33,7 +43,6 @@ exports.addCustomer = async (req, res) => {
       message: 'Customer added successfully',
       data: customer
     });
-
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -42,10 +51,13 @@ exports.addCustomer = async (req, res) => {
   }
 };
 
-// Get all customers
+
+// Get only logged-in shopkeeper's customers
 exports.getCustomers = async (req, res) => {
   try {
-    const customers = await Queue.find().sort({ createdAt: 1 });
+    const customers = await Queue.find({
+      shopId: req.shop._id
+    }).sort({ createdAt: 1 });
 
     res.status(200).json({
       success: true,
@@ -60,11 +72,89 @@ exports.getCustomers = async (req, res) => {
   }
 };
 
-// Track customer
-exports.trackCustomer = async (req, res) => {
+
+// Public customer joins queue using shop QR
+exports.joinPublicQueue = async (req, res) => {
   try {
+    const { name, phone } = req.body;
+    const { slug } = req.params;
+
+    if (!name || !phone) {
+      return res.status(400).json({
+        success: false,
+        message: 'Name and phone number are required'
+      });
+    }
+
+    if (!/^[0-9]{10}$/.test(phone)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Enter a valid 10-digit phone number'
+      });
+    }
+
+    const shop = await Shop.findOne({ slug });
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: 'Shop not found'
+      });
+    }
+
+    const counter = await Counter.findOneAndUpdate(
+      { _id: `queue_${shop._id}` },
+      { $inc: { seq: 1 } },
+      { new: true, upsert: true }
+    );
+
+    const token = `Q-${shop.slug.toUpperCase()}-${String(counter.seq).padStart(3, '0')}`;
+
+    const customer = await Queue.create({
+      shopId: shop._id,
+      name,
+      phone,
+      service: 'Other',
+      token
+    });
+
+    res.status(201).json({
+      success: true,
+      message: 'You have joined the queue!',
+      data: {
+        token: customer.token,
+        name: customer.name,
+        status: customer.status,
+        shopName: shop.shopName,
+        trackingPath: `/shop/${shop.slug}/track/${customer.token}`
+      }
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+
+// Public tracking - never return phone number
+exports.trackPublicCustomer = async (req, res) => {
+  try {
+    const { slug, token } = req.params;
+
+    const shop = await Shop.findOne({ slug });
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: 'Shop not found'
+      });
+    }
+
     const customer = await Queue.findOne({
-      token: req.params.token.toUpperCase()
+      shopId: shop._id,
+      token: token.toUpperCase()
     });
 
     if (!customer) {
@@ -76,6 +166,7 @@ exports.trackCustomer = async (req, res) => {
 
     const peopleAhead = customer.status === 'Waiting'
       ? await Queue.countDocuments({
+          shopId: shop._id,
           status: { $in: ['Waiting', 'Serving'] },
           createdAt: { $lt: customer.createdAt }
         })
@@ -89,7 +180,8 @@ exports.trackCustomer = async (req, res) => {
         service: customer.service,
         status: customer.status,
         peopleAhead,
-        estimatedWait: peopleAhead * 15
+        estimatedWait: peopleAhead * 15,
+        shopName: shop.shopName
       }
     });
   } catch (error) {
@@ -100,7 +192,8 @@ exports.trackCustomer = async (req, res) => {
   }
 };
 
-// Update status
+
+// Update only a customer belonging to this shop
 exports.updateStatus = async (req, res) => {
   try {
     const { status } = req.body;
@@ -112,8 +205,11 @@ exports.updateStatus = async (req, res) => {
       });
     }
 
-    const customer = await Queue.findByIdAndUpdate(
-      req.params.id,
+    const customer = await Queue.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        shopId: req.shop._id
+      },
       { status },
       { new: true, runValidators: true }
     );
@@ -137,10 +233,14 @@ exports.updateStatus = async (req, res) => {
   }
 };
 
-// Delete customer
+
+// Delete only a customer belonging to this shop
 exports.deleteCustomer = async (req, res) => {
   try {
-    const customer = await Queue.findByIdAndDelete(req.params.id);
+    const customer = await Queue.findOneAndDelete({
+      _id: req.params.id,
+      shopId: req.shop._id
+    });
 
     if (!customer) {
       return res.status(404).json({

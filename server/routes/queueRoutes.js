@@ -1,18 +1,26 @@
+
 const express = require('express');
 const router = express.Router();
 
 const {
   addCustomer,
   getCustomers,
-  trackCustomer,
+  joinPublicQueue,
+  trackPublicCustomer,
   updateStatus,
   deleteCustomer
 } = require('../controllers/queueController');
 
-router.post('/', addCustomer);
-router.get('/', getCustomers);
-router.get('/:token', trackCustomer);
-router.patch('/:id/status', updateStatus);
-router.delete('/:id', deleteCustomer);
+const protect = require('../middleware/authMiddleware');
+
+// Public customer routes - no login required
+router.post('/public/:slug/join', joinPublicQueue);
+router.get('/public/:slug/:token', trackPublicCustomer);
+
+// Shopkeeper routes - JWT required
+router.post('/', protect, addCustomer);
+router.get('/', protect, getCustomers);
+router.patch('/:id/status', protect, updateStatus);
+router.delete('/:id', protect, deleteCustomer);
 
 module.exports = router;

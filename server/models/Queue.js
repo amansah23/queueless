@@ -1,7 +1,15 @@
+
 const mongoose = require('mongoose');
 
 const queueSchema = new mongoose.Schema(
   {
+    shopId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Shop',
+      required: true,
+      index: true
+    },
+
     name: {
       type: String,
       required: [true, 'Customer name is required'],
@@ -17,13 +25,13 @@ const queueSchema = new mongoose.Schema(
 
     service: {
       type: String,
-      required: true,
-      enum: ['Haircut', 'Hair Spa', 'Shaving', 'Other']
+      enum: ['Haircut', 'Hair Spa', 'Shaving', 'Other'],
+      default: 'Other'
     },
 
     token: {
       type: String,
-      unique: true
+      required: true
     },
 
     status: {
@@ -34,5 +42,8 @@ const queueSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+// A token must be unique within its shop.
+queueSchema.index({ shopId: 1, token: 1 }, { unique: true });
 
 module.exports = mongoose.model('Queue', queueSchema);
