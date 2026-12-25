@@ -143,11 +143,10 @@ QueueLess/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/amansah23/REPOSITORY-NAME.git
-cd REPOSITORY-NAME
+git clone https://github.com/amansah23/queueless.git
+cd queueless
 ```
 
-Replace `REPOSITORY-NAME` with the actual repository name.
 
 ### 2. Backend Setup
 

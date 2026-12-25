@@ -43,7 +43,7 @@ export default function QueueTable({ customers, onRefresh }) {
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-sm text-left min-w-[550px]">
+        <table className="w-full text-sm text-left min-w-137.5">
 
           <thead className="bg-gray-50 text-gray-500">
             <tr>
