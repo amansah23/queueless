@@ -23,12 +23,6 @@ const queueSchema = new mongoose.Schema(
       match: [/^[0-9]{10}$/, 'Enter a valid 10-digit phone number']
     },
 
-    service: {
-      type: String,
-      enum: ['Haircut', 'Hair Spa', 'Shaving', 'Other'],
-      default: 'Other'
-    },
-
     token: {
       type: String,
       required: true
@@ -43,7 +37,7 @@ const queueSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// A token must be unique within its shop.
+// Token unique within each shop
 queueSchema.index({ shopId: 1, token: 1 }, { unique: true });
 
 module.exports = mongoose.model('Queue', queueSchema);

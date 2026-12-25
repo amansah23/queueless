@@ -3,15 +3,34 @@ const Counter = require('../models/Counter');
 const Queue = require('../models/Queue');
 const Shop = require('../models/Shop');
 
+// Generate unique token for a shop
+const generateToken = async (shop) => {
+  const counter = await Counter.findOneAndUpdate(
+    { _id: `queue_${shop._id}` },
+    { $inc: { seq: 1 } },
+    { new: true, upsert: true }
+  );
+
+  return `Q-${shop.slug.toUpperCase()}-${String(counter.seq).padStart(3, '0')}`;
+};
+
 // Add customer from shopkeeper dashboard
 exports.addCustomer = async (req, res) => {
   try {
-    const { name, phone, service } = req.body;
+    const name = req.body.name?.trim();
+    const phone = req.body.phone;
 
-    if (!name || !phone || !service) {
+    if (!name || !phone) {
       return res.status(400).json({
         success: false,
-        message: 'All fields are required'
+        message: 'Name and phone number are required'
+      });
+    }
+
+    if (name.length > 50) {
+      return res.status(400).json({
+        success: false,
+        message: 'Name cannot exceed 50 characters'
       });
     }
 
@@ -22,19 +41,12 @@ exports.addCustomer = async (req, res) => {
       });
     }
 
-    const counter = await Counter.findOneAndUpdate(
-      { _id: `queue_${req.shop._id}` },
-      { $inc: { seq: 1 } },
-      { new: true, upsert: true }
-    );
-
-    const token = `Q-${req.shop.slug.toUpperCase()}-${String(counter.seq).padStart(3, '0')}`;
+    const token = await generateToken(req.shop);
 
     const customer = await Queue.create({
       shopId: req.shop._id,
       name,
       phone,
-      service,
       token
     });
 
@@ -46,7 +58,7 @@ exports.addCustomer = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message
+      message: 'Unable to add customer'
     });
   }
 };
@@ -67,7 +79,7 @@ exports.getCustomers = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message
+      message: 'Unable to fetch customers'
     });
   }
 };
@@ -76,13 +88,21 @@ exports.getCustomers = async (req, res) => {
 // Public customer joins queue using shop QR
 exports.joinPublicQueue = async (req, res) => {
   try {
-    const { name, phone } = req.body;
+    const name = req.body.name?.trim();
+    const phone = req.body.phone;
     const { slug } = req.params;
 
     if (!name || !phone) {
       return res.status(400).json({
         success: false,
         message: 'Name and phone number are required'
+      });
+    }
+
+    if (name.length > 50) {
+      return res.status(400).json({
+        success: false,
+        message: 'Name cannot exceed 50 characters'
       });
     }
 
@@ -102,19 +122,12 @@ exports.joinPublicQueue = async (req, res) => {
       });
     }
 
-    const counter = await Counter.findOneAndUpdate(
-      { _id: `queue_${shop._id}` },
-      { $inc: { seq: 1 } },
-      { new: true, upsert: true }
-    );
-
-    const token = `Q-${shop.slug.toUpperCase()}-${String(counter.seq).padStart(3, '0')}`;
+    const token = await generateToken(shop);
 
     const customer = await Queue.create({
       shopId: shop._id,
       name,
       phone,
-      service: 'Other',
       token
     });
 
@@ -132,7 +145,7 @@ exports.joinPublicQueue = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message
+      message: 'Unable to join queue'
     });
   }
 };
@@ -177,7 +190,6 @@ exports.trackPublicCustomer = async (req, res) => {
       data: {
         token: customer.token,
         name: customer.name,
-        service: customer.service,
         status: customer.status,
         peopleAhead,
         estimatedWait: peopleAhead * 15,
@@ -187,7 +199,43 @@ exports.trackPublicCustomer = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message
+      message: 'Unable to track customer'
+    });
+  }
+};
+
+
+// Get public shop details and current waiting count
+exports.getPublicShop = async (req, res) => {
+  try {
+    const shop = await Shop.findOne({
+      slug: req.params.slug
+    }).select('shopName slug');
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: 'Shop not found'
+      });
+    }
+
+    const waitingCount = await Queue.countDocuments({
+      shopId: shop._id,
+      status: 'Waiting'
+    });
+
+    res.json({
+      success: true,
+      data: {
+        shopName: shop.shopName,
+        slug: shop.slug,
+        waitingCount
+      }
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Unable to load shop details'
     });
   }
 };
@@ -228,7 +276,7 @@ exports.updateStatus = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message
+      message: 'Unable to update customer status'
     });
   }
 };
@@ -256,32 +304,7 @@ exports.deleteCustomer = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message
-    });
-  }
-};
-
-// Get public shop details
-exports.getPublicShop = async (req, res) => {
-  try {
-    const shop = await Shop.findOne({ slug: req.params.slug })
-      .select('shopName slug');
-
-    if (!shop) {
-      return res.status(404).json({
-        success: false,
-        message: 'Shop not found'
-      });
-    }
-
-    res.json({
-      success: true,
-      data: shop
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Unable to load shop details'
+      message: 'Unable to delete customer'
     });
   }
 };
