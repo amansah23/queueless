@@ -1,8 +1,13 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+
 import Sidebar from './components/Sidebar';
 import Navbar from './components/Navbar';
+
 import Dashboard from './pages/Dashboard';
 import TrackQueue from './pages/TrackQueue';
+import Login from './pages/Login';
+import Register from './pages/Register';
 
 function Layout({ children }) {
   return (
@@ -17,27 +22,42 @@ function Layout({ children }) {
   );
 }
 
+function ProtectedRoute({ children }) {
+  const token = localStorage.getItem('token');
+
+  return token ? children : <Navigate to="/login" replace />;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+
         <Route
           path="/"
           element={
-            <Layout>
-              <Dashboard />
-            </Layout>
+            <ProtectedRoute>
+              <Layout>
+                <Dashboard />
+              </Layout>
+            </ProtectedRoute>
           }
         />
 
         <Route
           path="/track"
           element={
-            <Layout>
-              <TrackQueue />
-            </Layout>
+            <ProtectedRoute>
+              <Layout>
+                <TrackQueue />
+              </Layout>
+            </ProtectedRoute>
           }
         />
+
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );
