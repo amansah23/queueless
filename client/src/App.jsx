@@ -9,6 +9,10 @@ import TrackQueue from './pages/TrackQueue';
 import Login from './pages/Login';
 import Register from './pages/Register';
 
+import ShopQR from './pages/ShopQR';
+import PublicShop from './pages/PublicShop';
+import PublicTrack from './pages/PublicTrack';
+
 function Layout({ children }) {
   return (
     <div className="flex min-h-screen bg-[#F8FAFC]">
@@ -34,6 +38,22 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+
+        {/* Public customer routes - no login */}
+        <Route path="/shop/:slug" element={<PublicShop />} />
+        <Route path="/shop/:slug/track/:token" element={<PublicTrack />} />
+
+        {/* Protected shopkeeper QR page */}
+        <Route
+          path="/my-shop"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <ShopQR />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/"

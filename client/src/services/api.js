@@ -43,6 +43,10 @@ export const deleteCustomer = (id) =>
   api.delete(`/queue/${id}`);
 
 // Public customer APIs
+// Public customer APIs
+export const getPublicShop = (slug) =>
+  api.get(`/queue/public/${slug}`);
+
 export const joinPublicQueue = (slug, data) =>
   api.post(`/queue/public/${slug}/join`, data);
 

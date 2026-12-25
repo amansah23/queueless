@@ -19,7 +19,8 @@ export default function TrackQueue() {
     setCustomer(null);
 
     try {
-      const response = await trackCustomer(token.trim());
+      const shop = JSON.parse(localStorage.getItem('shop') || 'null');
+      const response = await trackCustomer(shop.slug, token.trim());
       setCustomer(response.data.data);
     } catch (err) {
       setError(err.response?.data?.message || 'Unable to find token');

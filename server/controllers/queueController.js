@@ -260,3 +260,28 @@ exports.deleteCustomer = async (req, res) => {
     });
   }
 };
+
+// Get public shop details
+exports.getPublicShop = async (req, res) => {
+  try {
+    const shop = await Shop.findOne({ slug: req.params.slug })
+      .select('shopName slug');
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: 'Shop not found'
+      });
+    }
+
+    res.json({
+      success: true,
+      data: shop
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Unable to load shop details'
+    });
+  }
+};

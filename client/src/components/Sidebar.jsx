@@ -1,12 +1,14 @@
 import { LayoutDashboard, Users, Ticket, Clock } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import { QrCode } from 'lucide-react';
 
 export default function Sidebar() {
   const location = useLocation();
 
   const links = [
     { name: 'Dashboard', path: '/', icon: LayoutDashboard },
-    { name: 'Track Queue', path: '/track', icon: Ticket }
+    { name: 'Track Queue', path: '/track', icon: Ticket },
+    { name: 'My Shop QR', path: '/my-shop', icon: QrCode }
   ];
 
   return (

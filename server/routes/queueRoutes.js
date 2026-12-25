@@ -8,7 +8,8 @@ const {
   joinPublicQueue,
   trackPublicCustomer,
   updateStatus,
-  deleteCustomer
+  deleteCustomer,
+  getPublicShop
 } = require('../controllers/queueController');
 
 const protect = require('../middleware/authMiddleware');
@@ -16,6 +17,7 @@ const protect = require('../middleware/authMiddleware');
 // Public customer routes - no login required
 router.post('/public/:slug/join', joinPublicQueue);
 router.get('/public/:slug/:token', trackPublicCustomer);
+router.get('/public/:slug', getPublicShop);
 
 // Shopkeeper routes - JWT required
 router.post('/', protect, addCustomer);
