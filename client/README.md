@@ -7,7 +7,7 @@
 ## Live Application
 
 - **Frontend:** https://queueless-inky.vercel.app/
-- **Backend:** `ADD_YOUR_RENDER_BACKEND_URL`
+- **Backend:** https://queueless-backend-b7hu.onrender.com/
 - **GitHub:** https://github.com/amansah23
 
 ## About the Project
