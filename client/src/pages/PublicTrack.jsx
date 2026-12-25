@@ -14,10 +14,13 @@ export default function PublicTrack() {
   const loadStatus = useCallback(async () => {
     try {
       setError('');
+
       const response = await trackCustomer(slug, token);
       setCustomer(response.data.data);
     } catch (err) {
-      setError(err.response?.data?.message || 'Unable to load token');
+      setError(
+        err.response?.data?.message || 'Unable to load token'
+      );
     } finally {
       setLoading(false);
     }
@@ -34,29 +37,46 @@ export default function PublicTrack() {
   };
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center">Loading your token...</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        Loading your token...
+      </div>
+    );
   }
 
   if (error) {
-    return <div className="min-h-screen flex items-center justify-center text-red-600">{error}</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center text-red-600">
+        {error}
+      </div>
+    );
   }
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-5">
       <div className="w-full max-w-lg bg-white border rounded-2xl shadow-sm p-7">
+
         <div className="text-center mb-7">
           <div className="inline-flex bg-emerald-100 p-4 rounded-2xl mb-4">
             <Ticket size={32} className="text-emerald-600" />
           </div>
 
-          <p className="text-gray-500 text-sm">{customer.shopName}</p>
-          <h1 className="text-2xl font-bold mt-1">Your Queue Status</h1>
+          <p className="text-gray-500 text-sm">
+            {customer.shopName}
+          </p>
+
+          <h1 className="text-2xl font-bold mt-1">
+            Your Queue Status
+          </h1>
         </div>
 
         <div className="flex justify-between items-start">
           <div>
-            <p className="text-gray-400 text-sm">Your token</p>
-            <h2 className="text-3xl font-bold mt-1">{customer.token}</h2>
+            <p className="text-gray-400 text-sm">Your Token</p>
+
+            <h2 className="text-3xl font-bold mt-1">
+              {customer.token}
+            </h2>
           </div>
 
           <span className={`px-3 py-2 rounded-full text-xs font-semibold ${statusColors[customer.status] || ''}`}>
@@ -66,24 +86,35 @@ export default function PublicTrack() {
 
         <div className="border-t my-6" />
 
-        <h3 className="font-semibold text-lg">{customer.name}</h3>
-        <p className="text-sm text-gray-400">{customer.service}</p>
+        <h3 className="font-semibold text-lg">
+          {customer.name}
+        </h3>
 
         <div className="grid grid-cols-2 gap-4 mt-6">
           <div className="bg-gray-50 p-4 rounded-xl">
             <Users className="text-blue-500 mb-2" />
-            <p className="text-2xl font-bold">{customer.peopleAhead}</p>
-            <p className="text-xs text-gray-400">People ahead</p>
+
+            <p className="text-2xl font-bold">
+              {customer.peopleAhead}
+            </p>
+
+            <p className="text-xs text-gray-400">
+              People ahead
+            </p>
           </div>
 
           <div className="bg-gray-50 p-4 rounded-xl">
             <Clock className="text-emerald-500 mb-2" />
+
             <p className="text-2xl font-bold">
               {customer.status === 'Completed'
                 ? 'Done'
                 : `${customer.estimatedWait} min`}
             </p>
-            <p className="text-xs text-gray-400">Estimated wait</p>
+
+            <p className="text-xs text-gray-400">
+              Estimated wait
+            </p>
           </div>
         </div>
 
@@ -103,7 +134,8 @@ export default function PublicTrack() {
           onClick={loadStatus}
           className="w-full mt-6 border rounded-xl p-3 flex items-center justify-center gap-2 text-gray-600 hover:bg-gray-50"
         >
-          <RefreshCw size={17} /> Refresh Status
+          <RefreshCw size={17} />
+          Refresh Status
         </button>
 
         <p className="text-center text-xs text-gray-400 mt-5">

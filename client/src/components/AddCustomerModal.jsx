@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { X, UserPlus } from 'lucide-react';
 import { addCustomer } from '../services/api';
@@ -5,8 +6,7 @@ import { addCustomer } from '../services/api';
 export default function AddCustomerModal({ onClose, onAdded }) {
   const [form, setForm] = useState({
     name: '',
-    phone: '',
-    service: 'Haircut'
+    phone: ''
   });
 
   const [loading, setLoading] = useState(false);
@@ -16,6 +16,11 @@ export default function AddCustomerModal({ onClose, onAdded }) {
     e.preventDefault();
     setError('');
 
+    if (!form.name.trim()) {
+      setError('Please enter customer name');
+      return;
+    }
+
     if (!/^[0-9]{10}$/.test(form.phone)) {
       setError('Please enter a valid 10-digit phone number');
       return;
@@ -23,7 +28,12 @@ export default function AddCustomerModal({ onClose, onAdded }) {
 
     try {
       setLoading(true);
-      await addCustomer(form);
+
+      await addCustomer({
+        name: form.name.trim(),
+        phone: form.phone
+      });
+
       onAdded();
       onClose();
     } catch (err) {
@@ -36,54 +46,58 @@ export default function AddCustomerModal({ onClose, onAdded }) {
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl">
+
         <div className="flex justify-between items-center mb-6">
           <div>
             <h2 className="text-xl font-bold">Add Customer</h2>
-            <p className="text-sm text-gray-400">Enter customer details</p>
+            <p className="text-sm text-gray-400">
+              Enter customer details
+            </p>
           </div>
-          <button onClick={onClose}>
+
+          <button type="button" onClick={onClose}>
             <X className="text-gray-500" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="text-sm font-medium">Customer Name</label>
+            <label className="text-sm font-medium">
+              Customer Name
+            </label>
+
             <input
               required
               maxLength={50}
               value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              onChange={(e) =>
+                setForm({ ...form, name: e.target.value })
+              }
               placeholder="Enter full name"
               className="w-full mt-2 p-3 border rounded-xl outline-none focus:border-emerald-500"
             />
           </div>
 
           <div>
-            <label className="text-sm font-medium">Phone Number</label>
+            <label className="text-sm font-medium">
+              Phone Number
+            </label>
+
             <input
               required
+              type="tel"
               maxLength={10}
               inputMode="numeric"
               value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, '') })}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  phone: e.target.value.replace(/\D/g, '')
+                })
+              }
               placeholder="10-digit mobile number"
               className="w-full mt-2 p-3 border rounded-xl outline-none focus:border-emerald-500"
             />
-          </div>
-
-          <div>
-            <label className="text-sm font-medium">Select Service</label>
-            <select
-              value={form.service}
-              onChange={(e) => setForm({ ...form, service: e.target.value })}
-              className="w-full mt-2 p-3 border rounded-xl bg-white outline-none focus:border-emerald-500"
-            >
-              <option>Haircut</option>
-              <option>Hair Spa</option>
-              <option>Shaving</option>
-              <option>Other</option>
-            </select>
           </div>
 
           {error && (
