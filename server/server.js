@@ -19,6 +19,7 @@ app.get('/', (req, res) => {
   });
 });
 
+app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/queue', require('./routes/queueRoutes'));
 
 const PORT = process.env.PORT || 5000;
