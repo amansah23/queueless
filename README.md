@@ -1,188 +1,323 @@
 # QueueLess – Smart Queue Management System
 
-QueueLess is a MERN stack application designed to simplify customer queue management for small businesses such as salons, clinics and service centres.
+**A simple QR-based queue management system that helps shops manage customer waiting lines digitally.**
 
-It allows businesses to manage customer waiting lists, generate queue tokens, update service status and lets customers track their queue without repeatedly asking staff about their turn.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-black?logo=vercel)](https://queueless-inky.vercel.app/)
+
+## Live Application
+
+- **Frontend:** https://queueless-inky.vercel.app/
+- **Backend:** https://queueless-backend-b7hu.onrender.com/
+- **GitHub:** https://github.com/amansah23
+
+## About the Project
+
+QueueLess is a MERN-stack queue management application designed for small businesses such as barber shops, salons and service-based stores.
+
+Shopkeepers can register, manage their customer queues and generate a unique QR code for their shop. Customers scan the QR code using their smartphones, check the current waiting count and optionally join the queue without creating an account.
+
+The application provides token-based tracking so customers can check their queue status while shopkeepers manage the queue through a dashboard.
 
 ## Features
 
-- **Customer Management:** Add and manage customers with name, phone number and service details.
-- **Automatic Token Generation:** Generate sequential queue tokens.
-- **Queue Dashboard:** View total, waiting, serving and completed customers.
-- **Call Next:** Move the next waiting customer to serving status.
-- **Queue Tracking:** Customers can check their token status and estimated waiting time.
-- **Status Management:** Update customer status and remove queue entries.
-- **Data Persistence:** Store queue records in MongoDB.
-- **Input Validation:** Validate customer details and handle invalid requests.
-- **Responsive Interface:** Simple dashboard for different screen sizes.
+### Shopkeeper Features
+- Secure registration and login.
+- Individual shop profile for every registered shopkeeper.
+- Dashboard displaying queue statistics.
+- Add customers manually using their name and phone number.
+- View and manage customer queue entries.
+- Update customer status: Waiting, Serving and Completed.
+- Delete queue entries.
+- Call Next functionality.
+- Unique QR code for every shop.
+- Downloadable shop QR code.
+
+### Customer Features
+- Scan the shop's QR code using a smartphone.
+- View the shop name and current waiting count.
+- Join the queue using name and mobile number.
+- Receive a unique queue token.
+- Track queue status using the token.
+- View people ahead and estimated waiting time.
+- Refresh tracking information manually.
+
+### Additional Features
+- Multi-shop data isolation.
+- Public customer pages without customer registration.
+- Automatic waiting-count refresh every 10 seconds.
+- Responsive user interface.
+- REST API integration.
 
 ## Technology Stack
 
-**Frontend**
-- React.js
-- Vite
-- Tailwind CSS
-- Axios
-- React Router
-- Lucide React
-
-**Backend**
-- Node.js
-- Express.js
-- MongoDB
-- Mongoose
-
-**Development Tools**
-- VS Code
-- Code0 AI IDE Extension
-- Postman
-- Git and GitHub
+| Area | Technologies |
+|---|---|
+| Frontend | React.js, Vite |
+| Styling | Tailwind CSS |
+| Routing | React Router |
+| Icons | Lucide React |
+| HTTP Client | Axios |
+| QR Generation | qrcode.react |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas |
+| ODM | Mongoose |
+| Authentication | JWT |
+| Password Security | bcryptjs |
+| Deployment | Vercel, Render |
+| Version Control | Git, GitHub |
+| AI Development Tool | Code0 VS Code Extension |
 
 ## Application Architecture
 
-QueueLess follows a client-server architecture.
-
 ```text
-React Frontend
-      |
-      | Axios HTTP Requests
-      |
-Express REST APIs
-      |
-Controllers
-      |
-Mongoose Models
-      |
-MongoDB Atlas
+                 Shopkeeper / Customer
+                          |
+                          v
+                  React + Vite Frontend
+                       (Vercel)
+                          |
+                    Axios REST API
+                          |
+                          v
+                  Node.js + Express
+                       (Render)
+                          |
+              Authentication Middleware
+                          |
+                          v
+                    Controllers
+                          |
+                          v
+                   Mongoose Models
+                          |
+                          v
+                    MongoDB Atlas
 ```
+
+### Multi-Tenant Architecture
+
+Each shopkeeper has an independent shop profile.
+
+- Every shop has a unique slug.
+- Queue records are associated with a `shopId`.
+- Authenticated backend requests identify the shop through the logged-in user.
+- Queue operations are scoped to the authenticated shop.
+- Public customer endpoints expose only the information needed for joining and tracking.
+- Customer phone numbers are not returned by public tracking APIs.
 
 ## Project Structure
 
 ```text
-queueless/
-├── client/
-│   └── src/
-│       ├── components/
-│       ├── pages/
-│       ├── services/
-│       └── App.jsx
-│
-├── server/
-│   ├── config/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   └── server.js
-│
-├── .gitignore
-└── README.md
+QueueLess/
+|
+|-- client/
+|   |-- src/
+|       |-- components/
+|       |-- pages/
+|       |-- services/
+|       |-- App.jsx
+|       |-- main.jsx
+|
+|-- server/
+|   |-- config/
+|   |-- controllers/
+|   |-- middleware/
+|   |-- models/
+|   |-- routes/
+|   |-- server.js
+|
+|-- docs/
+|   |-- code0-activities.md
+|
+|-- README.md
 ```
 
 ## Installation and Setup
 
 ### Prerequisites
 
-- Node.js
-- npm
+- Node.js and npm
 - MongoDB Atlas account
 - Git
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/amansah23/queueless.git
-cd queueless
+git clone https://github.com/amansah23/REPOSITORY-NAME.git
+cd REPOSITORY-NAME
 ```
 
-### 2. Setup backend
+Replace `REPOSITORY-NAME` with the actual repository name.
+
+### 2. Backend Setup
 
 ```bash
 cd server
 npm install
 ```
 
-Create a `.env` file inside the server directory:
+Create a `.env` file inside the `server` directory:
 
 ```env
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_strong_secret
 ```
 
-Start backend:
+Start the backend:
 
 ```bash
 npm run dev
 ```
 
-### 3. Setup frontend
+The backend will run locally at:
+
+`http://localhost:5000`
+
+### 3. Frontend Setup
 
 Open another terminal:
 
 ```bash
 cd client
 npm install
+```
+
+Create a `.env` file inside the `client` directory:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+Start the frontend:
+
+```bash
 npm run dev
 ```
 
-Open the local Vite URL in your browser.
+The frontend will run locally at the Vite development URL.
 
 ## API Endpoints
 
+### Authentication
+
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | /api/queue | Add customer |
-| GET | /api/queue | Get all customers |
-| GET | /api/queue/:token | Track customer |
-| PATCH | /api/queue/:id/status | Update status |
-| DELETE | /api/queue/:id | Delete customer |
+| POST | `/api/auth/register` | Register a shopkeeper |
+| POST | `/api/auth/login` | Login |
+| GET | `/api/auth/me` | Get authenticated user |
 
-## Testing
+### Queue Management (Protected)
 
-The major application workflows were tested, including:
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/queue` | Add a customer |
+| GET | `/api/queue` | Get shop customers |
+| PATCH | `/api/queue/:id/status` | Update customer status |
+| DELETE | `/api/queue/:id` | Delete a customer |
 
-- Creating customers and generating tokens.
-- Fetching customer queue records.
-- Tracking customers using token numbers.
-- Updating customer service status.
-- Deleting customer records.
-- Validating invalid inputs and API responses.
+### Public Customer APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/queue/public/:slug` | Get public shop details and waiting count |
+| POST | `/api/queue/public/:slug/join` | Join the queue |
+| GET | `/api/queue/public/:slug/:token` | Track queue token |
+
+## Deployment
+
+QueueLess is deployed using:
+
+- **Frontend:** Vercel
+- **Backend:** Render
+- **Database:** MongoDB Atlas
+
+### Production Environment Variables
+
+Backend:
+
+- `MONGO_URI`
+- `JWT_SECRET`
+- `PORT` (provided by the hosting platform)
+
+Frontend:
+
+- `VITE_API_URL` – Production backend API URL ending in `/api`.
+
+The production QR code must use the deployed frontend URL instead of localhost so customers can scan it from their own smartphones.
+
+Never commit real `.env` files, database credentials or JWT secrets to GitHub.
+
+## Testing and Verification
+
+The following application workflows were tested:
+
+- Shopkeeper registration and login.
+- Protected API access.
+- Adding and retrieving customers.
+- Updating and deleting queue entries.
+- Public shop details and waiting count.
+- Joining the queue through the public page.
+- Token generation and customer tracking.
+- Shop-specific queue data isolation.
+- QR code generation and mobile access.
+- Production frontend and backend connectivity.
 
 ## AI Development Experience – Code0
 
-Code0 AI IDE was used as a development assistant throughout the project.
+The Code0 VS Code Extension was used as an AI-assisted development and code-review tool.
 
-The following development activities involved Code0:
+The following activities were performed during development:
 
-1. **Project Architecture Planning:** Analysed the application structure, frontend-backend communication and MongoDB schema.
-2. **Backend Review:** Reviewed Express routes, controllers, database operations and token generation logic.
-3. **Frontend Review:** Analysed React components, Axios integration, form validation and UI functionality.
-4. **Security and Reliability Review:** Investigated API data exposure, validation issues and potential backend reliability problems.
-5. **Debugging and Testing:** Used AI-assisted analysis to identify potential issues and independently verified the suggested changes.
+### 1. Backend Architecture and API Review
+- Reviewed Express controllers, routes and MongoDB models.
+- Analyzed authentication, queue operations, token generation and data isolation.
+- Independently verified API behavior through backend testing.
+- Outcome: Improved understanding of backend architecture and identified areas requiring validation.
 
-AI-generated suggestions were reviewed before implementation. Application workflows and API responses were independently tested during development.
+### 2. Frontend Component Review
+- Reviewed React pages, reusable components and application routing.
+- Analyzed form validation, UI structure and frontend API integration.
+- Independently tested the main shopkeeper and customer workflows.
+- Outcome: Better understanding of component responsibilities and application flow.
 
-## Screenshots
+### 3. API Integration Review
+- Examined the communication between frontend Axios requests and backend Express routes.
+- Reviewed request payloads, endpoint paths and authentication headers.
+- Independently verified the API integration through application testing.
+- Outcome: Improved API consistency and integration understanding.
 
-Add application screenshots in the `screenshots/` folder.
+### 4. Security Review
+- Reviewed JWT authentication, password hashing, shop-level data isolation and public API responses.
+- Examined environment variable handling and customer information exposure.
+- Independently checked authentication and public customer tracking behavior.
+- Outcome: Identified security considerations and verification requirements for production.
 
-## Limitations
+### 5. Deployment Configuration Review
+- Reviewed the Vercel frontend, Render backend and MongoDB Atlas deployment setup.
+- Examined production API configuration and QR code URL behavior.
+- Independently tested the deployed application and smartphone QR scanning workflow.
+- Outcome: Successfully deployed the application and verified its main customer journey.
 
-- Designed as a single-business MVP.
-- Queue updates use periodic refresh rather than WebSockets.
-- Authentication and role-based access are not included.
-- Estimated waiting time uses a simplified service-time assumption.
+Code0 was used to assist with analysis and development. Its suggestions were reviewed rather than accepted blindly, and application behavior was independently tested.
+
+Detailed activity documentation: [`docs/code0-activities.md`](docs/code0-activities.md)
 
 ## Future Improvements
 
-- Business authentication and multi-business support.
-- Real-time queue updates using Socket.io.
-- Configurable service durations.
-- Customer notifications.
-- Analytics and queue history.
+- Configurable service-wise waiting time.
+- Rate limiting for public APIs.
+- Improved queue query performance for larger datasets.
+- Real-time customer status updates.
+- Notification support.
+- Enhanced customer data protection.
 
 ## Author
 
 **Aman Kumar Sah**
 
-GitHub: https://github.com/amansah23
+- GitHub: https://github.com/amansah23
+
+---
+
+**QueueLess – Making customer queues simpler, smarter and more organized.**
